@@ -10,7 +10,12 @@ COPY src/PackForge.Web/*.csproj src/PackForge.Web/
 RUN dotnet restore src/PackForge.Web/PackForge.Web.csproj
 COPY src/ src/
 COPY native/ native/
-RUN dotnet publish src/PackForge.Web/PackForge.Web.csproj -c Release -o /app --no-restore
+# Compile the kernel BEFORE publish: the csproj only copies libpackforge_eval.so
+# to output if it already exists when MSBuild evaluates the project.
+RUN g++ -shared -O2 -fPIC -o native/libpackforge_eval.so native/packforge_eval.cpp
+# No --no-restore: the Blazor script package (blazor.web.js) is only added to the
+# restore graph once the .razor sources are present, i.e. after COPY src/.
+RUN dotnet publish src/PackForge.Web/PackForge.Web.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

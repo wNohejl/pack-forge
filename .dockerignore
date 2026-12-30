@@ -5,3 +5,5 @@
 __azurite*__/
 **/*.user
 docs/
+native/*.dll
+native/*.so
